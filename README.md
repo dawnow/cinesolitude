@@ -1,47 +1,27 @@
 # Cinesolitude
 
-474 部电影、剧集与纪录片的只读海报墙与详情页，部署在 GitHub Pages：
+我的个人观影片单，记录看过的电影、剧集与纪录片：
 <https://dawnow.github.io/cinesolitude/>
 
-## 仓库结构
+## 这个页面是怎么来的
 
-| 文件 | 说明 |
-| --- | --- |
-| `index.html` | 整个站点（海报墙、详情、评分、搜索），数据内嵌于页面 |
-| `assets.tar.b64.part01` – `part04` | 二进制资源的 base64 分片（每片 ≤ 10 MB 文本） |
-| `.github/workflows/pages.yml` | 解码分片、校验完整性并发布到 GitHub Pages |
+片单的源头是我在 Notion 里维护的「🎬 Film List」数据库，每看完一部就往里加一条，
+记下片名、导演、是否在影院看的、年度推荐等。
 
-二进制资源不以原文件形式存放在仓库里，而是打包成一个 tar 再 base64
-分片存放。tar 内含完整的 `assets/` 目录：
+后来我用 Muse 把这个数据库做成了一个交互版空间 Cinesolitude：海报墙浏览、
+搜索、详情页（评分、基本信息、剧情简介，资料来自豆瓣、IMDb、Letterboxd、TMDB
+的严格核对匹配），还能从空间里直接添加新片写回 Notion。
 
-- `assets/posters/0.webp` – `473.webp`：474 部作品的海报，每部一档
-- `assets/amstelvar-latin.woff2`：拉丁与数字字体
-- `assets/douban-logo.png`：豆瓣出处图标
+这个仓库是那个空间的静态公开版：把片单导出成一份只读快照，部署在 GitHub Pages，
+方便公开分享。页面是单个 `index.html`（数据内嵌），海报等二进制资源打包后以
+base64 分片存放在 `data/` 下，由 GitHub Actions 解码还原并发布。
 
-`assets.tar` 的 SHA-256 为
-`6ea534763893880f2cd86330b1d5b5cf72d4fd094c381f8363c296bebd498077`，
-工作流解码后会先校验该哈希，再核对海报数量与字体、logo 是否齐全，
-全部通过才发布。
+## 用来干什么
 
-## 部署
+- 给自己：按海报墙回顾看过什么，点开看评分和简介。
+- 给朋友：分享我看过、喜欢的片子，不必公开 Notion 原表——笔记等私人内容不带出。
 
-推送到 `main` 分支即触发 `.github/workflows/pages.yml`：它把分片按序
-拼接、base64 解码还原出 `assets/`，与 `index.html` 一起组成 `_site/`，
-再经 `actions/configure-pages`（`enablement: true`，首次运行自动开启
-Pages）、`actions/upload-pages-artifact` 与 `actions/deploy-pages` 发布。
-分片与本说明不会进入发布产物。
+## 更新
 
-## 本地预览
-
-```sh
-cat assets.tar.b64.part01 assets.tar.b64.part02 assets.tar.b64.part03 assets.tar.b64.part04 \
-  | base64 -d > assets.tar
-tar -xf assets.tar
-python3 -m http.server 8000
-# 打开 http://localhost:8000/
-```
-
-## 更新内容
-
-站点内容是静态快照。更新时替换 `index.html`，并按同样方式重新打包
-`assets/`、重新分片，同时更新工作流与本说明中的 SHA-256。
+这是静态快照，不会自动同步。片单新增或资料补齐后，重新导出快照、
+替换 `index.html`（海报有变化时重新打包分片），推送到 `main` 即自动发布。
