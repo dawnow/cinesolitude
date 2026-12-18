@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore binary assets from base64 shards
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/index.html
+          cat data/chunk-* \
+            | base64 -d > assets.tar
+          echo "6ea534763893880f2cd86330b1d5b5cf72d4fd094c381f8363c296bebd498077  assets.tar" \
+            | sha256sum -c -
+          tar -xf assets.tar -C _site
+          test -f _site/assets/amstelvar-latin.woff2
+          test -f _site/assets/douban-logo.png
+          count="$(find _site/assets/posters -maxdepth 1 -name '*.webp' | wc -l)"
+          echo "poster count: $count"
+          test "$count" -eq 474
+          for i in $(seq 0 473); do
+            test -f "_site/assets/posters/$i.webp" || { echo "missing poster: $i.webp"; exit 1; }
+          done
+          echo "assets restored OK"
+          du -sh _site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
