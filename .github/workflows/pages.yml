@@ -31,17 +31,17 @@ jobs:
           cp index.html _site/index.html
           cat data/chunk-* \
             | base64 -d > assets.tar
-          echo "29d00a042001ff80065ef1ab378017c2cb33a70aa374a43ef2c226d940d7766a  assets.tar" \
+          echo "82e5e45449d0fbf21730e9ee86b001b12f0dfcfcdd1089d8c651c3876cb9944e  assets.tar" \
             | sha256sum -c -
           tar -xf assets.tar -C _site
           # Verify the restored tree is complete before publishing:
-          # 475 posters (0.webp .. 474.webp), the Amstelvar font, the Douban logo.
+          # 476 posters (0.webp .. 475.webp), the Amstelvar font, the Douban logo.
           test -f _site/assets/amstelvar-latin.woff2
           test -f _site/assets/douban-logo.png
           count="$(find _site/assets/posters -maxdepth 1 -name '*.webp' | wc -l)"
           echo "poster count: $count"
-          test "$count" -eq 475
-          for i in $(seq 0 474); do
+          test "$count" -eq 476
+          for i in $(seq 0 475); do
             test -f "_site/assets/posters/$i.webp" || { echo "missing poster: $i.webp"; exit 1; }
           done
           echo "assets restored OK"
